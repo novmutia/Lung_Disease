@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: chestxray_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ""
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: chest_xray_ai_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./create_tables.sql:/docker-entrypoint-initdb.d/init.sql
+
+  streamlit:
+    build: .
+    container_name: chestxray_app
+    restart: always
+    ports:
+      - "8501:8501"
+    depends_on:
+      - mysql
+    environment:
+      DATABASE_URL: mysql+pymysql://root@mysql/chest_xray_ai_db
+    volumes:
+      - .:/home/biomedis2526ga
+
+volumes:
+  mysql_data:
